@@ -11,7 +11,8 @@ let handler: ((req: IncomingMessage, res: ServerResponse) => void) | null = null
 async function getHandler() {
   if (handler) return handler;
 
-  const { AppModule } = await import('../apps/api/src/app.module');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { AppModule } = require('../apps/api/src/app.module');
 
   const expressApp = express();
   const app = await NestFactory.create(AppModule, new ExpressAdapter(expressApp), {
