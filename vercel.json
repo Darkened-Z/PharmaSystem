@@ -2,7 +2,7 @@
   "framework": "nextjs",
   "buildCommand": "pnpm turbo run build --filter=@pharmacy/web && pnpm --filter=@pharmacy/api exec prisma generate",
   "outputDirectory": "apps/web/.next",
-  "installCommand": "pnpm install",
+  "installCommand": "NODE_ENV=development pnpm install",
   "devCommand": "cd apps/web && next dev",
   "functions": {
     "api/index.ts": {
