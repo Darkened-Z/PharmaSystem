@@ -16,6 +16,6 @@
       "@pharmacy/shared": ["packages/shared/src/index.ts"]
     }
   },
-  "include": ["api/**/*", "apps/api/src/**/*", "packages/shared/src/**/*"],
+  "include": ["api/**/*", "packages/shared/src/**/*"],
   "exclude": ["node_modules", "apps/web", "apps/desktop", "dist"]
 }
