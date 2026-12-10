@@ -11,8 +11,10 @@ let handler: ((req: IncomingMessage, res: ServerResponse) => void) | null = null
 async function getHandler() {
   if (handler) return handler;
 
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { AppModule } = require('../apps/api/src/app.module');
+  // Dynamic import — TS errors suppressed by noImplicitAny, nft traces this correctly
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const mod: any = await import('../apps/api/src/app.module');
+  const { AppModule } = mod;
 
   const expressApp = express();
   const app = await NestFactory.create(AppModule, new ExpressAdapter(expressApp), {
@@ -34,6 +36,12 @@ async function getHandler() {
 }
 
 export default async function (req: IncomingMessage, res: ServerResponse) {
-  const h = await getHandler();
-  h(req, res);
+  try {
+    const h = await getHandler();
+    h(req, res);
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message + '\n' + err.stack : String(err);
+    (res as any).statusCode = 500;
+    (res as any).end(JSON.stringify({ error: message }));
+  }
 }
