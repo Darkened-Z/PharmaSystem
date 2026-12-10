@@ -1,6 +1,6 @@
 {
   "framework": "nextjs",
-  "buildCommand": "pnpm --filter=@pharmacy/api exec prisma generate && pnpm turbo run build --filter=@pharmacy/web",
+  "buildCommand": "pnpm turbo run build --filter=@pharmacy/web",
   "outputDirectory": "apps/web/.next",
   "installCommand": "NODE_ENV=development pnpm install",
   "devCommand": "cd apps/web && next dev",
