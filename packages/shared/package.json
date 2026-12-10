@@ -11,8 +11,8 @@
     }
   },
   "scripts": {
-    "build": "esbuild src/index.ts --bundle=false --outdir=dist --format=cjs --platform=node && tsc --emitDeclarationOnly --outDir dist || true",
-    "dev": "esbuild src/index.ts --bundle=false --outdir=dist --format=cjs --platform=node --watch"
+    "build": "esbuild src/index.ts --bundle=true --outdir=dist --format=cjs --platform=node",
+    "dev": "esbuild src/index.ts --bundle=true --outdir=dist --format=cjs --platform=node --watch"
   },
   "dependencies": {
     "zod": "^3.23.0"
