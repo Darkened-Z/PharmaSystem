@@ -1,6 +1,4 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { InjectQueue } from '@nestjs/bull';
-import { Queue } from 'bull';
 import axios, { AxiosError } from 'axios';
 import { PrismaService } from '../../prisma/prisma.service';
 import { FBR_PHARMA_SCENARIO } from '@pharmacy/shared';
@@ -44,10 +42,7 @@ interface FbrInvoicePayload {
 export class FbrService {
   private readonly logger = new Logger(FbrService.name);
 
-  constructor(
-    private readonly prisma: PrismaService,
-    @InjectQueue('fbr-sync') private readonly fbrQueue: Queue,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   /** Called immediately after a sale completes — queues async FBR submission */
   async enqueueSale(tenantId: string, saleId: string) {
@@ -76,15 +71,8 @@ export class FbrService {
       update: { payload: payload as any, status: 'pending', nextRetryAt: new Date() },
     });
 
-    await this.fbrQueue.add(
-      'sync-invoice',
-      { tenantId, saleId },
-      {
-        attempts: 5,
-        backoff: { type: 'exponential', delay: 60_000 }, // 1min → 2min → 4min → 8min → 16min
-        removeOnComplete: true,
-      },
-    );
+    // Fire-and-forget: attempt submission immediately, failures are retried via the retry endpoint
+    this.submitToFbr(tenantId, saleId).catch(() => {/* logged inside submitToFbr */});
   }
 
   /** Actual HTTP call to FBR — called by the BullMQ processor */
@@ -150,7 +138,6 @@ export class FbrService {
       });
 
       this.logger.error(`FBR sync failed for sale ${saleId}: ${message}`);
-      throw err; // re-throw so BullMQ retries
     }
   }
 
@@ -174,7 +161,7 @@ export class FbrService {
         where: { tenantId, saleId },
         data: { status: 'pending', nextRetryAt: new Date() },
       });
-      await this.fbrQueue.add('sync-invoice', { tenantId, saleId }, { attempts: 5 });
+      this.submitToFbr(tenantId, saleId).catch(() => {/* logged inside submitToFbr */});
     }
 
     return pending.length;
@@ -191,7 +178,7 @@ export class FbrService {
       data: { status: 'pending', nextRetryAt: new Date() },
     });
 
-    await this.fbrQueue.add('sync-invoice', { tenantId, saleId: item.saleId }, { attempts: 5 });
+    this.submitToFbr(tenantId, item.saleId).catch(() => {/* logged inside submitToFbr */});
     return { message: 'Invoice requeued for FBR sync' };
   }
 

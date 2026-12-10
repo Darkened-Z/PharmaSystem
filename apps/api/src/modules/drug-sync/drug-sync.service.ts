@@ -1,6 +1,4 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { InjectQueue } from '@nestjs/bull';
-import { Queue } from 'bull';
 import { PrismaService } from '../../prisma/prisma.service';
 
 const OPENFDA_NDC_URL = 'https://api.fda.gov/drug/ndc.json';
@@ -30,19 +28,14 @@ function mapProductType(productType: string): { isRxOnly: boolean; isControlled:
 export class DrugSyncService {
   private readonly logger = new Logger(DrugSyncService.name);
 
-  constructor(
-    private readonly prisma: PrismaService,
-    @InjectQueue('drug-sync') private readonly syncQueue: Queue,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   // ── Queue trigger ────────────────────────────────────────────────────────────
 
   async triggerSync(source: 'openfda' = 'openfda') {
-    const job = await this.syncQueue.add('sync', { source }, {
-      removeOnComplete: 20,
-      removeOnFail: 20,
-    });
-    return { jobId: job.id, message: 'Drug sync queued' };
+    // Run directly — no queue needed in serverless
+    this.runSync(source).catch((err) => this.logger.error('Drug sync failed', err?.message));
+    return { message: 'Drug sync started' };
   }
 
   // ── Core sync logic (called by the Bull processor) ───────────────────────────

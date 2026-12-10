@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2021",
+    "module": "commonjs",
+    "lib": ["ES2021"],
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "strictNullChecks": true,
+    "noImplicitAny": false,
+    "outDir": "dist",
+    "baseUrl": ".",
+    "paths": {
+      "@pharmacy/shared": ["packages/shared/src/index.ts"]
+    }
+  },
+  "include": ["api/**/*", "apps/api/src/**/*", "packages/shared/src/**/*"],
+  "exclude": ["node_modules", "apps/web", "apps/desktop", "dist"]
+}

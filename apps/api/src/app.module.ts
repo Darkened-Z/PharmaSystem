@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { BullModule } from '@nestjs/bull';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { TenantsModule } from './modules/tenants/tenants.module';
@@ -23,10 +22,6 @@ import { DrugSyncModule } from './modules/drug-sync/drug-sync.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-
-    BullModule.forRoot({
-      redis: process.env.REDIS_URL ?? 'redis://localhost:6379',
-    }),
 
     PrismaModule,
 
